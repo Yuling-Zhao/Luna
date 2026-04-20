@@ -1,2 +1,16 @@
 .worktrees/
 .worktrees
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.env
+
+skills/lrz-linux-cluster/corpus/manifest.json
+skills/lrz-linux-cluster/corpus/pages.jsonl
+skills/lrz-linux-cluster/corpus/chunks.jsonl
+skills/lrz-linux-cluster/corpus/raw/
+skills/lrz-linux-cluster/corpus/embeddings/

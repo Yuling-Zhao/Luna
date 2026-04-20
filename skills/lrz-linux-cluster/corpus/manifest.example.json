@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "source_groups": {
+    "linux-cluster": {
+      "root_url": "https://doku.lrz.de/linux-cluster-10745672.html",
+      "seed_urls": [
+        "https://doku.lrz.de/access-and-login-to-the-linux-cluster-10745974.html"
+      ],
+      "allowed_url_prefixes": [
+        "https://doku.lrz.de/"
+      ],
+      "description": "LRZ Linux Cluster documentation tree"
+    }
+  },
+  "default_source_group": "linux-cluster",
+  "embedding": {
+    "provider": "openai",
+    "model": "text-embedding-3-small"
+  }
+}
