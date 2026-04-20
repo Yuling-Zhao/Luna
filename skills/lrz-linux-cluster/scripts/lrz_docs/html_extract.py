@@ -31,6 +31,8 @@ class LRZHTMLParser(HTMLParser):
         if tag == "a":
             for key, value in attrs:
                 if key == "href" and value:
+                    if value.strip().startswith("#"):
+                        continue
                     normalized = normalize_url(value, self.base_url)
                     if is_http_url(normalized):
                         self.links.append(normalized)

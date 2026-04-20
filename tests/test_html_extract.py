@@ -38,3 +38,21 @@ def test_extract_page_ignores_fragment_only_and_non_http_links():
         fetched_at="2026-04-20T12:00:00Z",
     )
     assert page.outgoing_links == ["https://doku.lrz.de/linux-cluster-10745672.html"]
+
+
+def test_extract_page_does_not_emit_fragment_only_self_links():
+    html = """
+    <html>
+      <body>
+        <a href="#local">Local anchor</a>
+      </body>
+    </html>
+    """
+    page = extract_page(
+        html=html,
+        url="https://doku.lrz.de/linux-cluster-10745672.html",
+        source_group="linux-cluster",
+        parent_url=None,
+        fetched_at="2026-04-20T12:00:00Z",
+    )
+    assert page.outgoing_links == []
