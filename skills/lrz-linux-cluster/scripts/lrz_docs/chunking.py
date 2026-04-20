@@ -7,6 +7,10 @@ def chunk_page(page: PageRecord, max_chars: int = 1800, overlap_chars: int = 200
     text = "\n".join(line.strip() for line in page.text.splitlines() if line.strip())
     if not text:
         return []
+    if max_chars <= 0:
+        raise ValueError("max_chars must be positive")
+    if overlap_chars < 0:
+        raise ValueError("overlap_chars must be non-negative")
     if overlap_chars >= max_chars:
         raise ValueError("overlap_chars must be smaller than max_chars")
 
