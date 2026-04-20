@@ -28,6 +28,10 @@ def load_manifest(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def is_allowed_url(url: str, allowed_prefixes: list[str]) -> bool:
+    return is_lrz_doc_url(url) and any(url.startswith(prefix) for prefix in allowed_prefixes)
+
+
 def crawl(source_group: str, manifest_path: Path, corpus_dir: Path, max_pages: int | None) -> int:
     manifest = load_manifest(manifest_path)
     groups = manifest["source_groups"]
@@ -36,23 +40,25 @@ def crawl(source_group: str, manifest_path: Path, corpus_dir: Path, max_pages: i
         return 2
 
     group = groups[source_group]
-    queue = [group["root_url"], *group.get("seed_urls", [])]
+    allowed_prefixes = group.get("allowed_url_prefixes", ["https://doku.lrz.de/"])
+    queue = [(group["root_url"], None), *((url, None) for url in group.get("seed_urls", []))]
     seen: set[str] = set()
     pages = []
     failures = []
 
     while queue and (max_pages is None or len(pages) < max_pages):
-        url = queue.pop(0)
-        if url in seen or not is_lrz_doc_url(url):
+        url, parent_url = queue.pop(0)
+        if url in seen or not is_allowed_url(url, allowed_prefixes):
             continue
         seen.add(url)
         try:
             html = fetch_text(url)
-            page = extract_page(html, url, source_group, None, utc_now())
+            page = extract_page(html, url, source_group, parent_url, utc_now())
             pages.append(page)
             for link in page.outgoing_links:
-                if is_lrz_doc_url(link) and link not in seen and link not in queue:
-                    queue.append(link)
+                queued_urls = {queued_url for queued_url, _ in queue}
+                if is_allowed_url(link, allowed_prefixes) and link not in seen and link not in queued_urls:
+                    queue.append((link, url))
         except Exception as exc:
             failures.append({"url": url, "error": str(exc)})
 
