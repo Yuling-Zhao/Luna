@@ -3,7 +3,7 @@ from __future__ import annotations
 from html.parser import HTMLParser
 
 from .models import PageRecord
-from .urls import normalize_url, page_id_from_url
+from .urls import is_http_url, normalize_url, page_id_from_url
 
 
 class LRZHTMLParser(HTMLParser):
@@ -31,7 +31,9 @@ class LRZHTMLParser(HTMLParser):
         if tag == "a":
             for key, value in attrs:
                 if key == "href" and value:
-                    self.links.append(normalize_url(value, self.base_url))
+                    normalized = normalize_url(value, self.base_url)
+                    if is_http_url(normalized):
+                        self.links.append(normalized)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in {"script", "style", "noscript"} and self._skip_depth:

@@ -10,8 +10,11 @@ def test_normalize_relative_lrz_url():
 
 def test_lrz_doc_scope_and_external_links():
     assert is_lrz_doc_url("https://doku.lrz.de/linux-cluster-10745672.html")
+    assert is_lrz_doc_url("https://DOKU.LRZ.DE/linux-cluster-10745672.html")
+    assert is_lrz_doc_url("https://doku.lrz.de:443/linux-cluster-10745672.html")
     assert not is_lrz_doc_url("https://servicedesk.lrz.de/")
     assert is_external_link("https://servicedesk.lrz.de/")
+    assert not is_external_link("https://doku.lrz.de:443/linux-cluster-10745672.html")
     assert not is_external_link("https://doku.lrz.de/linux-cluster-10745672.html")
 
 
