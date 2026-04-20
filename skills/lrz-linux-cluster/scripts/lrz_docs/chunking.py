@@ -4,15 +4,15 @@ from .models import ChunkRecord, PageRecord
 
 
 def chunk_page(page: PageRecord, max_chars: int = 1800, overlap_chars: int = 200) -> list[ChunkRecord]:
-    text = "\n".join(line.strip() for line in page.text.splitlines() if line.strip())
-    if not text:
-        return []
     if max_chars <= 0:
         raise ValueError("max_chars must be positive")
     if overlap_chars < 0:
         raise ValueError("overlap_chars must be non-negative")
     if overlap_chars >= max_chars:
         raise ValueError("overlap_chars must be smaller than max_chars")
+    text = "\n".join(line.strip() for line in page.text.splitlines() if line.strip())
+    if not text:
+        return []
 
     chunks: list[ChunkRecord] = []
     start = 0
@@ -41,5 +41,6 @@ def chunk_page(page: PageRecord, max_chars: int = 1800, overlap_chars: int = 200
             index += 1
         if end >= len(text):
             break
-        start = max(0, end - overlap_chars)
+        next_start = max(0, end - overlap_chars)
+        start = next_start if next_start > start else end
     return chunks
