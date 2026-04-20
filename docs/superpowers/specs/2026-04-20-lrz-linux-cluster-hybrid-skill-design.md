@@ -108,7 +108,7 @@ The default search mode should be `hybrid`, with `keyword` and `semantic` modes 
 
 OpenAI embeddings are used for the semantic index. The default model is `text-embedding-3-small`, chosen as the cost-conscious current embedding model. The implementation should keep model/provider metadata explicit so a later OpenAI model or local embedding backend can be added without changing the skill interface.
 
-Normal question answering uses local files only. OpenAI is called only when `build_embeddings.py` is run to create or refresh vectors.
+Keyword search uses local files only. Semantic and hybrid search use local document vectors plus an OpenAI API call to embed the query at search time. OpenAI is also called when `build_embeddings.py` is run to create or refresh document vectors.
 
 Expected commands:
 
@@ -116,7 +116,7 @@ Expected commands:
 python3 skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py --source-group linux-cluster
 OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/build_embeddings.py --source-group linux-cluster
 python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "2FA recovery token"
-python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "where should I put temporary output" --mode hybrid
+OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "where should I put temporary output" --mode hybrid
 ```
 
 ## Update Workflow
@@ -125,7 +125,7 @@ There are three separate operations:
 
 1. Refresh docs: fetch LRZ pages and update local corpus files.
 2. Refresh embeddings: compute semantic vectors from local chunks.
-3. Answer questions: search local files and cite source metadata.
+3. Answer questions: search local files and cite source metadata. Keyword mode is fully local; semantic and hybrid modes embed the query with OpenAI before searching local vectors.
 
 The skill should not crawl during normal Q&A. Refresh is manual.
 
@@ -165,7 +165,7 @@ The scripts and skill should handle common failure modes explicitly:
 
 - Missing corpus: explain that the crawler must be run.
 - Missing embeddings: fall back to keyword search and state that semantic search is unavailable.
-- Missing `OPENAI_API_KEY` during embedding build: exit with a clear setup message.
+- Missing `OPENAI_API_KEY` during embedding build or semantic/hybrid search with available embeddings: exit with a clear setup message.
 - Failed LRZ fetches: record failures in the manifest and exit nonzero.
 - Empty or malformed pages: skip with a manifest warning.
 - No relevant search result: say the local corpus did not contain enough evidence and suggest checking LRZ docs or support.

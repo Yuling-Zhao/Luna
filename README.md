@@ -22,13 +22,13 @@ python3 skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py --source-group linux-
 OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/build_embeddings.py --source-group linux-cluster
 ```
 
-OpenAI is called only while building embeddings. Normal search uses local files.
+OpenAI is called while building document embeddings. Keyword search uses local files only; semantic and hybrid search also call OpenAI to embed the query.
 
 ## Search
 
 ```bash
 python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "2FA recovery token"
-python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "where should I put temporary output" --mode hybrid
+OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "where should I put temporary output" --mode hybrid
 ```
 
 ## Test

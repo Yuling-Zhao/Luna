@@ -4,7 +4,7 @@
 
 **Goal:** Build a GitHub-ready Codex skill repository that answers LRZ Linux Cluster questions using curated references plus local hybrid retrieval over crawled LRZ documentation.
 
-**Architecture:** The installable skill lives in `skills/lrz-linux-cluster`. Python scripts under `skills/lrz-linux-cluster/scripts` crawl LRZ documentation into local JSONL corpus files, build OpenAI embedding vectors, and search local chunks with keyword, semantic, or hybrid ranking. Generated corpus files are ignored by git; committed files include the skill, references, scripts, tests, README, and source metadata.
+**Architecture:** The installable skill lives in `skills/lrz-linux-cluster`. Python scripts under `skills/lrz-linux-cluster/scripts` crawl LRZ documentation into local JSONL corpus files, build OpenAI document embedding vectors, and search local chunks with keyword, semantic, or hybrid ranking. Keyword search is fully local; semantic and hybrid search embed the query with OpenAI before comparing it with local vectors. Generated corpus files are ignored by git; committed files include the skill, references, scripts, tests, README, and source metadata.
 
 **Tech Stack:** Python 3 standard library for crawling, parsing, JSONL IO, keyword search, vector math, and CLI behavior; OpenAI Embeddings API via `urllib.request`; pytest for tests; Codex skill format with `SKILL.md` and `agents/openai.yaml`.
 
@@ -139,13 +139,13 @@ python3 skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py --source-group linux-
 OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/build_embeddings.py --source-group linux-cluster
 ```
 
-OpenAI is called only while building embeddings. Normal search uses local files.
+OpenAI is called while building document embeddings. Keyword search uses local files only; semantic and hybrid search also call OpenAI to embed the query.
 
 ## Search
 
 ```bash
 python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "2FA recovery token"
-python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "where should I put temporary output" --mode hybrid
+OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "where should I put temporary output" --mode hybrid
 ```
 
 ## Test
@@ -180,7 +180,7 @@ The crawler follows in-scope LRZ documentation pages under `https://doku.lrz.de/
 - Embeddings guide: https://platform.openai.com/docs/guides/embeddings
 - Model: `text-embedding-3-small`
 
-Embeddings are generated explicitly by `build_embeddings.py`. Search over an existing local vector file does not call OpenAI.
+Document embeddings are generated explicitly by `build_embeddings.py`. Keyword search over the local corpus does not call OpenAI. Semantic and hybrid search embed the query with OpenAI before comparing it to local document vectors.
 
 ## Live State
 
@@ -843,6 +843,7 @@ git commit -m "feat: add LRZ documentation crawler"
 **Files:**
 - Create: `skills/lrz-linux-cluster/scripts/lrz_docs/keyword.py`
 - Create: `skills/lrz-linux-cluster/scripts/lrz_docs/vectors.py`
+- Create: `skills/lrz-linux-cluster/scripts/lrz_docs/openai_embed.py`
 - Create: `skills/lrz-linux-cluster/scripts/lrz_docs/search.py`
 - Create: `skills/lrz-linux-cluster/scripts/search_lrz_docs.py`
 - Test: `tests/test_keyword.py`
@@ -1020,6 +1021,8 @@ def search_chunks(
     return sorted(results, key=lambda item: item["score"], reverse=True)[:limit]
 ```
 
+Create `skills/lrz-linux-cluster/scripts/lrz_docs/openai_embed.py` with a reusable `embed_texts(api_key, texts, model)` helper. The helper posts to `https://api.openai.com/v1/embeddings` and returns embeddings sorted by response index. Task 7 reuses this helper for document vectors.
+
 Create `skills/lrz-linux-cluster/scripts/search_lrz_docs.py`:
 
 ```python
@@ -1031,6 +1034,7 @@ import json
 from pathlib import Path
 
 from lrz_docs.corpus_io import read_jsonl
+from lrz_docs.openai_embed import embed_texts
 from lrz_docs.search import search_chunks
 from lrz_docs.vectors import load_vectors
 
@@ -1040,6 +1044,7 @@ def main() -> int:
     parser.add_argument("query")
     parser.add_argument("--mode", choices=["keyword", "semantic", "hybrid"], default="hybrid")
     parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--model", default="text-embedding-3-small")
     parser.add_argument("--corpus-dir", type=Path, default=Path(__file__).resolve().parents[1] / "corpus")
     args = parser.parse_args()
 
@@ -1053,9 +1058,14 @@ def main() -> int:
     vectors = {}
     query_vector = None
     if args.mode in {"semantic", "hybrid"}:
-        vectors_path = args.corpus_dir / "embeddings" / "linux-cluster.openai.text-embedding-3-small.vectors.jsonl"
+        vectors_path = args.corpus_dir / "embeddings" / f"linux-cluster.openai.{args.model}.vectors.jsonl"
         if vectors_path.exists():
             vectors = load_vectors(vectors_path)
+            api_key = os.environ.get("OPENAI_API_KEY")
+            if not api_key:
+                print("OPENAI_API_KEY is required for semantic or hybrid search with embeddings.")
+                return 2
+            query_vector = embed_texts(api_key, [args.query], args.model)[0]
         elif args.mode == "semantic":
             print(f"Missing embeddings: {vectors_path}")
             return 2
@@ -1081,14 +1091,14 @@ Expected: PASS.
 - [ ] **Step 5: Commit retrieval**
 
 ```bash
-git add tests/test_keyword.py tests/test_vectors.py tests/test_search.py skills/lrz-linux-cluster/scripts/lrz_docs/keyword.py skills/lrz-linux-cluster/scripts/lrz_docs/vectors.py skills/lrz-linux-cluster/scripts/lrz_docs/search.py skills/lrz-linux-cluster/scripts/search_lrz_docs.py
+git add tests/test_keyword.py tests/test_vectors.py tests/test_search.py skills/lrz-linux-cluster/scripts/lrz_docs/keyword.py skills/lrz-linux-cluster/scripts/lrz_docs/vectors.py skills/lrz-linux-cluster/scripts/lrz_docs/openai_embed.py skills/lrz-linux-cluster/scripts/lrz_docs/search.py skills/lrz-linux-cluster/scripts/search_lrz_docs.py
 git commit -m "feat: add local hybrid retrieval"
 ```
 
 ## Task 7: OpenAI Embedding Builder
 
 **Files:**
-- Create: `skills/lrz-linux-cluster/scripts/lrz_docs/openai_embed.py`
+- Modify: `skills/lrz-linux-cluster/scripts/lrz_docs/openai_embed.py`
 - Create: `skills/lrz-linux-cluster/scripts/build_embeddings.py`
 - Test: `tests/test_embeddings_cli.py`
 
@@ -1128,7 +1138,7 @@ Expected: FAIL because `build_embeddings.py` does not exist.
 
 - [ ] **Step 3: Implement embedding client and CLI**
 
-Create `skills/lrz-linux-cluster/scripts/lrz_docs/openai_embed.py`:
+Confirm `skills/lrz-linux-cluster/scripts/lrz_docs/openai_embed.py` exists from Task 6 with this reusable helper:
 
 ```python
 from __future__ import annotations
@@ -1328,7 +1338,7 @@ python3 skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py --source-group linux-
 OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/build_embeddings.py --source-group linux-cluster
 ```
 
-OpenAI is used only when embeddings are built or refreshed.
+OpenAI is used when document embeddings are built or refreshed and when semantic/hybrid search embeds the query.
 ```
 
 Create `skills/lrz-linux-cluster/agents/openai.yaml`:

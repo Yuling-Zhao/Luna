@@ -12,7 +12,7 @@ The crawler follows in-scope LRZ documentation pages under `https://doku.lrz.de/
 - Embeddings guide: https://platform.openai.com/docs/guides/embeddings
 - Model: `text-embedding-3-small`
 
-Embeddings are generated explicitly by `build_embeddings.py`. Search over an existing local vector file does not call OpenAI.
+Document embeddings are generated explicitly by `build_embeddings.py`. Keyword search over the local corpus does not call OpenAI. Semantic and hybrid search embed the query with OpenAI before comparing it to local document vectors.
 
 ## Live State
 
