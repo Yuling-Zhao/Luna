@@ -29,7 +29,7 @@ def main() -> int:
         print("Run crawl_lrz_docs.py before searching.")
         return 2
 
-    chunks = read_jsonl(chunks_path)
+    chunks = [chunk for chunk in read_jsonl(chunks_path) if chunk.get("source_group") == args.source_group]
     vectors = {}
     query_vector = None
     if args.mode in {"semantic", "hybrid"}:

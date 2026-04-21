@@ -60,3 +60,7 @@ def test_crawler_records_parent_and_respects_allowed_prefixes(tmp_path, monkeypa
         "https://doku.lrz.de/linux-child.html",
     ]
     assert records[1]["parent_url"] == "https://doku.lrz.de/linux-root.html"
+    run_manifest = json.loads((tmp_path / "corpus" / "manifest.json").read_text(encoding="utf-8"))
+    assert run_manifest["seed_urls"] == []
+    assert run_manifest["allowed_url_prefixes"] == ["https://doku.lrz.de/linux-"]
+    assert run_manifest["description"] == "Fixture docs"
