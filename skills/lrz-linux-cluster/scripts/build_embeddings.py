@@ -22,6 +22,10 @@ def main() -> int:
     parser.add_argument("--corpus-dir", type=Path, default=Path(__file__).resolve().parents[1] / "corpus")
     args = parser.parse_args()
 
+    if args.batch_size <= 0:
+        print("batch-size must be positive.", file=sys.stderr)
+        return 2
+
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         print("OPENAI_API_KEY is required to build embeddings.", file=sys.stderr)
@@ -33,6 +37,9 @@ def main() -> int:
         return 2
 
     chunks = [chunk for chunk in read_jsonl(chunks_path) if chunk.get("source_group") == args.source_group]
+    if not chunks:
+        print(f"No chunks found for source group: {args.source_group}", file=sys.stderr)
+        return 2
     output_dir = args.corpus_dir / "embeddings"
     output_path = output_dir / f"{args.source_group}.openai.{args.model}.vectors.jsonl"
     metadata_path = output_dir / f"{args.source_group}.openai.{args.model}.metadata.jsonl"
@@ -42,6 +49,12 @@ def main() -> int:
     try:
         for batch in batched(chunks, args.batch_size):
             embeddings = embed_texts(api_key, [record["text"] for record in batch], args.model)
+            if len(embeddings) != len(batch):
+                print(
+                    f"Embedding count mismatch: expected {len(batch)}, received {len(embeddings)}.",
+                    file=sys.stderr,
+                )
+                return 2
             for record, embedding in zip(batch, embeddings):
                 vector_records.append({"chunk_id": record["chunk_id"], "embedding": embedding})
                 metadata_records.append(
