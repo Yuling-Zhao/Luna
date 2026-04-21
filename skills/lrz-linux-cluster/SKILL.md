@@ -10,18 +10,23 @@ Use this skill for LRZ Linux Cluster operational questions. Prefer concise, sour
 ## Answering Workflow
 
 1. Identify the topic: access/login, SSH/2FA, Slurm, filesystems, modules, policy, transfer, troubleshooting, or status.
-2. Read the relevant compact reference file from `references/`.
-3. For detailed, uncommon, policy-sensitive, or source-sensitive questions, run local search:
+2. If the task involves writing, reviewing, or preparing scripts for LRZ execution or submission, read `AGENT.md` before giving commands or code.
+3. Read the relevant compact reference file from `references/`.
+4. For detailed, uncommon, policy-sensitive, or source-sensitive questions, run local search:
 
 ```bash
 python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "<query>" --mode hybrid
 ```
 
-4. Cite LRZ page titles and URLs from search results when giving operational instructions.
-5. If the corpus is missing, say that the local LRZ corpus must be built with `crawl_lrz_docs.py`.
-6. If embeddings are missing, use keyword results and state that semantic ranking is unavailable.
-7. If embeddings exist and semantic/hybrid search is needed, `OPENAI_API_KEY` is required to embed the query.
-8. For current status, maintenance, queue load, or installed software versions, verify live LRZ sources instead of relying on the local snapshot.
+5. Cite LRZ page titles and URLs from search results when giving operational instructions.
+6. If the corpus is missing, say that the local LRZ corpus must be built with `crawl_lrz_docs.py`.
+7. If embeddings are missing, use keyword results and state that semantic ranking is unavailable.
+8. If embeddings exist and semantic/hybrid search is needed, `OPENAI_API_KEY` is required to embed the query.
+9. For current status, maintenance, queue load, or installed software versions, verify live LRZ sources instead of relying on the local snapshot.
+
+## Script And Submission Guardrails
+
+For LRZ job scripts, analysis scripts, or submission planning, follow `AGENT.md`. It defines the login-node warning, Slurm-first workflow, cluster segment/resource checklist, and pre-submission review behavior.
 
 ## References
 
