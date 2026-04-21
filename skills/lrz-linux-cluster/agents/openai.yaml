@@ -1,0 +1,3 @@
+display_name: LRZ Linux Cluster
+short_description: Answer LRZ Linux Cluster questions with curated guidance and local documentation search.
+default_prompt: Use the LRZ Linux Cluster skill to answer with concise source-backed operational guidance.

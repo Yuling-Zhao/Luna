@@ -1,0 +1,44 @@
+---
+name: lrz-linux-cluster
+description: Use when answering questions about LRZ Linux Cluster, CoolMUC, LRZ HPC login, SSH, 2FA, Slurm jobs, filesystems, modules, data transfer, policies, or troubleshooting. Uses curated references first and local hybrid retrieval over a generated LRZ documentation corpus when details or citations are needed.
+---
+
+# LRZ Linux Cluster Expert
+
+Use this skill for LRZ Linux Cluster operational questions. Prefer concise, source-backed answers with commands only when the local references or corpus support them.
+
+## Answering Workflow
+
+1. Identify the topic: access/login, SSH/2FA, Slurm, filesystems, modules, policy, transfer, troubleshooting, or status.
+2. Read the relevant compact reference file from `references/`.
+3. For detailed, uncommon, policy-sensitive, or source-sensitive questions, run local search:
+
+```bash
+python3 skills/lrz-linux-cluster/scripts/search_lrz_docs.py "<query>" --mode hybrid
+```
+
+4. Cite LRZ page titles and URLs from search results when giving operational instructions.
+5. If the corpus is missing, say that the local LRZ corpus must be built with `crawl_lrz_docs.py`.
+6. If embeddings are missing, use keyword results and state that semantic ranking is unavailable.
+7. If embeddings exist and semantic/hybrid search is needed, `OPENAI_API_KEY` is required to embed the query.
+8. For current status, maintenance, queue load, or installed software versions, verify live LRZ sources instead of relying on the local snapshot.
+
+## References
+
+- Access and login: `references/access-login.md`
+- SSH and 2FA: `references/ssh-2fa.md`
+- Slurm jobs: `references/slurm-jobs.md`
+- Filesystems: `references/filesystems.md`
+- Software modules: `references/software-modules.md`
+- Policies: `references/policies.md`
+- Data transfer: `references/data-transfer.md`
+- Troubleshooting: `references/troubleshooting.md`
+
+## Refresh Commands
+
+```bash
+python3 skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py --source-group linux-cluster
+OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/build_embeddings.py --source-group linux-cluster
+```
+
+OpenAI is used when document embeddings are built or refreshed and when semantic/hybrid search embeds the query.
