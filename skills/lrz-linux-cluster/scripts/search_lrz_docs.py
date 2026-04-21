@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 from lrz_docs.corpus_io import read_jsonl
@@ -48,7 +49,7 @@ def main() -> int:
             print(f"Missing embeddings: {vectors_path}")
             return 2
         else:
-            print("Embeddings missing; falling back to keyword search.")
+            print("Embeddings missing; falling back to keyword search.", file=sys.stderr)
             args.mode = "keyword"
 
     results = search_chunks(args.query, chunks, query_vector=query_vector, vectors=vectors, mode=args.mode, limit=args.limit)

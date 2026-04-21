@@ -48,5 +48,6 @@ def test_search_falls_back_to_keyword_without_embeddings(tmp_path):
         check=False,
     )
     assert result.returncode == 0
-    assert "falling back to keyword" in result.stdout
-    assert "Access" in result.stdout
+    assert "falling back to keyword" in result.stderr
+    parsed = json.loads(result.stdout)
+    assert parsed[0]["title"] == "Access"
