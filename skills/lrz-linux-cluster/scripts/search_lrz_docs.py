@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from lrz_docs.corpus_io import read_jsonl
-from lrz_docs.openai_embed import embed_texts
+from lrz_docs.openai_embed import EmbeddingError, embed_texts
 from lrz_docs.search import search_chunks
 from lrz_docs.vectors import load_vectors
 
@@ -39,7 +39,11 @@ def main() -> int:
                 print("OPENAI_API_KEY is required for semantic or hybrid search with embeddings.")
                 return 2
             vectors = load_vectors(vectors_path)
-            query_vector = embed_texts(api_key, [args.query], args.model)[0]
+            try:
+                query_vector = embed_texts(api_key, [args.query], args.model)[0]
+            except EmbeddingError as exc:
+                print(str(exc))
+                return 2
         elif args.mode == "semantic":
             print(f"Missing embeddings: {vectors_path}")
             return 2

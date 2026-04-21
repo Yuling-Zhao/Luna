@@ -26,7 +26,7 @@ def search_chunks(
     vectors = vectors or {}
     keyword_scores = [keyword_score(query, chunk.get("text", "")) for chunk in chunks]
     semantic_scores = [
-        cosine_similarity(query_vector, vectors.get(chunk.get("chunk_id"), [])) if query_vector else 0.0
+        max(0.0, cosine_similarity(query_vector, vectors.get(chunk.get("chunk_id"), []))) if query_vector else 0.0
         for chunk in chunks
     ]
     keyword_norm = normalize_scores(keyword_scores)
