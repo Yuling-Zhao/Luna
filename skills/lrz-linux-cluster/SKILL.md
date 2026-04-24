@@ -42,7 +42,14 @@ For LRZ job scripts, analysis scripts, or submission planning, follow `AGENT.md`
 ## Refresh Commands
 
 ```bash
-python3 skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py --source-group linux-cluster
+# Crawl into a staging directory (do not overwrite the live corpus by default).
+python3 skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py --source-group linux-cluster --staging
+
+# After crawling, ask the user before publishing into `skills/lrz-linux-cluster/corpus`.
+# If approved:
+python3 skills/lrz-linux-cluster/scripts/publish_corpus.py --from <staging_dir_printed_by_crawler> --yes
+
+# Optional: build embeddings for semantic/hybrid search.
 OPENAI_API_KEY=... python3 skills/lrz-linux-cluster/scripts/build_embeddings.py --source-group linux-cluster
 ```
 
