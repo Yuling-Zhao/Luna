@@ -23,6 +23,9 @@ def fetch_text(url: str) -> str:
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
+def utc_now_compact() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).strftime("%Y%m%dT%H%M%SZ")
+
 
 def load_manifest(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -93,9 +96,22 @@ def main() -> int:
     parser.add_argument("--source-group", default="linux-cluster")
     parser.add_argument("--manifest", type=Path, default=Path(__file__).resolve().parents[1] / "corpus" / "manifest.example.json")
     parser.add_argument("--corpus-dir", type=Path, default=Path(__file__).resolve().parents[1] / "corpus")
+    parser.add_argument(
+        "--staging",
+        action="store_true",
+        help="Write into a timestamped staging directory under the skill corpus (does not overwrite the live corpus).",
+    )
     parser.add_argument("--max-pages", type=int)
     args = parser.parse_args()
-    return crawl(args.source_group, args.manifest, args.corpus_dir, args.max_pages)
+
+    corpus_dir = args.corpus_dir
+    if args.staging:
+        skill_corpus_root = Path(__file__).resolve().parents[1] / "corpus"
+        corpus_dir = skill_corpus_root / "staging" / f"{args.source_group}-{utc_now_compact()}"
+
+    status = crawl(args.source_group, args.manifest, corpus_dir, args.max_pages)
+    print(f"Wrote corpus to: {corpus_dir}")
+    return status
 
 
 if __name__ == "__main__":

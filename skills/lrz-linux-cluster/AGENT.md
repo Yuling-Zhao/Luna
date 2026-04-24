@@ -66,3 +66,11 @@ For LRZ-specific policy, partition, node, quota, 2FA, filesystem, module, or sub
 - Search the local LRZ corpus when details matter.
 - Cite source page titles and URLs when giving operational instructions.
 - If the corpus does not contain the answer, say so and ask to verify LRZ documentation instead of guessing.
+
+## Skill Corpus Refresh Rule
+
+When refreshing the LRZ documentation corpus (via `skills/lrz-linux-cluster/scripts/crawl_lrz_docs.py`):
+
+- Always crawl into a staging directory first (use `--staging` or an explicit `--corpus-dir` outside `skills/lrz-linux-cluster/corpus`).
+- After crawling, ask the user for permission before publishing the results into the live skill corpus at `skills/lrz-linux-cluster/corpus`.
+- Only after explicit user approval, publish using `skills/lrz-linux-cluster/scripts/publish_corpus.py --from <staging_dir> --yes`.
